@@ -1,67 +1,85 @@
-<?php 
+<?php
 
-class Player
+class Ranger
 {
 
-    private $nome;
-    private $vida;
-    private $cura;
+    public $nome;
+    public $vida;
+    public $dano;
 
-    public function __construct($nome, $vida, $cura)
+    public function __construct($nome, $vida, $dano)
     {
         $this->nome = $nome;
         $this->vida = $vida;
-        $this->cura = $cura;
-    }
-    
-    public function getNome()
-    {
-        return $this->nome;
+        $this->dano = $dano;
     }
 
-    public function getVida()
+    public function atacar($alvo)
     {
-        return $this->vida;
+        $alvo->receberDano($this->dano);
+        echo $this->nome . " atacou.<br>";
     }
 
-    public function getCura()
+    public function receberDano($dano)
     {
-        return $this->cura;
-    }
-
-    public function curarAlvo($alvo)
-    {
-        if($alvo->vida > 0){
-            $alvo->receberCura($this->getCura());
-        } else {
-            echo "Não foi possivel curar " . $alvo->getNome() . " pois ele morreu<br>";
+        $this->vida -= $dano;
+        if ($this->vida <= 0) {
+            echo $this->nome . " morreu!<br>";
+            exit;
         }
     }
 
-    public function receberCura($valor)
+    public function checarVida()
     {
-        $this->vida += $valor;
+        echo $this->nome . " ficou com " . $this->vida . " de vida!<br>";
     }
-    
-    public function mostrarVida()
+}
+
+
+class Pathfinder extends Ranger
+{
+    public function usarFlask()  //o flask tem uma cura fixa de 20 de life, caso esteja low life, essa cura passa a ser o dobro, 40 de life
     {
-        if($this->getVida() > 0){
-            echo $this->getNome() . " sobreviveu e ficou com " . $this->getVida() . " de vida!<br>"; 
+        if ($this->vida < 50){
+        $this->vida += 40;
+        echo $this->nome . " Usou lowlife/flask!<br>";
         } else {
-            echo $this->getNome() . " morreu!";
+            $this->vida += 20;
+            echo $this->nome . " Usou flask!<br>";
         }
     }
 }
 
-$player1 = new Player("Romarío" , 100, -25);
-$player2 = new Player("Luciano", 5, 20);
+class Deadeye extends Ranger
+{
+    public function temporalRift($alvo) //temporal rift volta no tempo alguns segundos, possibilitando negar o dano sofrido
+    {
+        $this->vida += $alvo->dano;
+        echo $this->nome . " usou temporal rift<br>";
+    }
+}
 
-$player1->curarAlvo($player2);
-$player2->mostrarVida();
+
+$pathfinder = new Pathfinder("Romário", 100, 90);
+$deadeye = new Deadeye("Lucas", 100, 80);
+
+$pathfinder->atacar($deadeye);
+$deadeye->checarVida();
+
+$deadeye->temporalRift($pathfinder);
+$deadeye->checarVida();
+
+$deadeye->atacar($pathfinder);
+$pathfinder->checarVida();
+
+$pathfinder->usarFlask();
+$pathfinder->checarVida();
 
 
 
 
 
 
-?>
+
+
+
